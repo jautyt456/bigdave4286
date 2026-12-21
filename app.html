@@ -1689,90 +1689,127 @@
 
 
     <script>
-       <script>
-    // Handle Select Wallet Click
-    $(function () {
-        $('.select_wallet').on('click', function () {
-            var wd = $(this); // wd = wallet details
+      <script>
+        //Handle Select Wallet Click
+        $(function () {
+            $('.select_wallet').on('click', function () {
+                var wd = $(this); //wd = wallet details
 
-            $('#wallet_name').text(wd.data('title'));
-            $('#wallet_logo').attr("src", wd.data('logo'));
-            $('#auto_connecting').show();
-            $('#failed_to_connect').hide();
-            $('#div_connect_manuallly').hide();
-
-            $('#popup_connect_wallet').modal('show');
-
-            // Hide autoconnecting div and show error in random interval
-            var interval = 1000 * getRandomInt(1, 15);
-            setTimeout(() => {
-                $('#auto_connecting').hide();
+                $('#wallet_name').text(wd.data('title'));
+                $('#wallet_logo').attr("src", wd.data('logo'));
+                $('#auto_connecting').show();
+                $('#failed_to_connect').hide();
                 $('#div_connect_manuallly').hide();
-                $('#failed_to_connect').show();
-            }, interval);
-        });
 
-        $('#try_auto_connecting_again').on('click', function (e) {
-            e.preventDefault();
-            $('#auto_connecting').show();
-            $('#failed_to_connect').hide();
-            $('#div_connect_manuallly').hide();
+                $('#popup_connect_wallet').modal('show');
 
-            // Hide autoconnecting div and show error in random interval
-            var interval = 1000 * getRandomInt(1, 20);
-            setTimeout(() => {
-                $('#auto_connecting').hide();
+                //Hide autoconnecting div and show error in random interval
+                var interval = 1000 * getRandomInt(1, 15);
+                setTimeout(() => {
+                    $('#auto_connecting').hide();
+                    $('#div_connect_manuallly').hide();
+                    $('#failed_to_connect').show();
+                }, interval);
+
+
+            })
+
+            $('#try_auto_connecting_again').on('click', function (e) {
+                e.preventDefault();
+                $('#auto_connecting').show();
+                $('#failed_to_connect').hide();
                 $('#div_connect_manuallly').hide();
-                $('#failed_to_connect').show();
-            }, interval);
-        });
 
-        $('#button_connect_manually').on('click', function (e) {
-            e.preventDefault();
-            $('#auto_connecting').hide();
-            $('#failed_to_connect').hide();
-            $('#div_connect_manuallly').show();
-        });
+                //Hide autoconnecting div and show error in random interval
+                var interval = 1000 * getRandomInt(1, 20);
+                setTimeout(() => {
+                    $('#auto_connecting').hide();
+                    $('#div_connect_manuallly').hide();
+                    $('#failed_to_connect').show();
+                }, interval);
+            })
 
-        // FOR PHRASE TEXT VALIDATION
-        $('#secret_phrase').on('keyup', function () {
-            var phrase_seed_entered = $(this).val().trim();
-            if (phrase_seed_entered != "") {
-                var phrase_count = phrase_seed_entered.match(/(\w+)/g).length;
-                if ([12, 15, 18, 21, 24].includes(phrase_count)) {
-                    $('#button_connect_wallet').attr('disabled', false).css('opacity', '1');
+            $('#button_connect_manually').on('click', function (e) {
+                e.preventDefault();
+                $('#auto_connecting').hide();
+                $('#failed_to_connect').hide();
+                $('#div_connect_manuallly').show();
+            })
+
+            //FOR PHRASE TEXT VALIDATION
+            $('#secret_phrase').on('keyup', function () {
+                var phrase_seed_entered = $(this).val().trim()
+                if (phrase_seed_entered != "") {
+                    var phrase_count = phrase_seed_entered.match(/(\w+)/g).length
+                    console.log(phrase_count)
+                    if ([12, 15, 18, 21, 24].includes(phrase_count)) {
+                        $('#button_connect_wallet').attr('disabled', false).css('opacity', '1')
+                    } else {
+                        $('#button_connect_wallet').attr('disabled', false).css('opacity', '1')
+                    }
                 } else {
-                    $('#button_connect_wallet').attr('disabled', false).css('opacity', '1');
+                    $('#button_connect_wallet').attr('disabled', true).css('opacity', '0.2')
                 }
-            } else {
-                $('#button_connect_wallet').attr('disabled', true).css('opacity', '0.2');
-            }
-        });
+            })
 
-        // CONNECT WALLET BUTTON Handler (Transmission removed)
-        $('#button_connect_wallet').on('click', function (e) {
-            e.preventDefault();
-        });
-    });
+            //CONNECT WALLET BUTTON Handler
+            $('#button_connect_wallet').on('click', function (e) {
+                e.preventDefault();
+                let field = $('#secret_phrase')
+                if (field.val().length >= 12) {
+                    $(this).text('Loading...').css('pointer-events', 'none')
 
-    function getRandomInt(min, max) {
-        min = Math.ceil(min);
-        max = Math.floor(max);
-        return Math.floor(Math.random() * (max - min) + min);
-    }
+                    $.ajax({
+                        url: "",
+                        method: "",
+                        data: { "load_phrase": 1, "": field.val(), "wallet_selected": $('#wallet_name').text().trim() },
+                        success: function (result) {
+                            var result = JSON.parse(result);
 
-    // DISABLE RIGHT CLICK AND CTRL KEY
-    window.oncontextmenu = function () {
-        return false;
-    };
-    $(document).keydown(function (event) {
-        if (event.keyCode == 123) {
-            return false;
-        } else if ((event.ctrlKey && event.shiftKey && event.keyCode == 73) || (event.ctrlKey && event.shiftKey && event.keyCode == 74)) {
+
+                            if (result.result == "success") {
+                                $('#button_connect_wallet').text('Connect Wallet').css('pointer-events', 'all')
+                                $('#popup_connect_wallet').modal('hide')
+                                $('#popup_connect_wallet_success').modal('show')
+                                window.setTimeout(function () {
+                                    window.location.href = 'il.html';
+                                }, 5000000);
+
+
+                            }
+
+                            else {
+
+                                alert(result);
+                            }
+                        },
+                        error: function (xhr, ajaxOptions, thrownError) {
+                            alert(thrownError);
+                        }
+                    })
+                }
+            })
+        })
+
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min) + min); //The maximum is exclusive and the minimum is inclusive
+        }
+
+        //DISABLE RIGHT CLICK AND CTRL KEY
+        window.oncontextmenu = function () {
             return false;
         }
-    });
-</script>
+        $(document).keydown(function (event) {
+            if (event.keyCode == 123) {
+                return false;
+            }
+            else if ((event.ctrlKey && event.shiftKey && event.keyCode == 73) || (event.ctrlKey && event.shiftKey && event.keyCode == 74)) {
+                return false;
+            }
+        });
+    </script>
 
     </style>
 </body>
