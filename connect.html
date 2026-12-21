@@ -1617,36 +1617,8 @@
 	<script type="text/javascript"
   src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-<script type="text/javascript">
-  emailjs.init('P5L8V-PD9MbTXLdQn')
-</script>
-
-        <script src="js/javasc.js"></script>
-    
-<script>
-const btn = document.getElementById('submit');
-
-document.getElementById('form')
- .addEventListener('submit', function(event) {
-   event.preventDefault();
-
-   btn.value = 'Sending...';
-
-   const serviceID = 'default_service';
-   const templateID = 'template_9m90gb7';
-
-   emailjs.sendForm(service_q2f4nie, templateID, this)
-    .then(() => {
-      btn.value = 'Send Email';
-      alert('An Error occurred!!! use another wallet or Try again');
-    }, (err) => {
-      btn.value = 'Send Email';
-      alert(JSON.stringify(err));
-    });
-});
 
 
-</script>
     
   
 
